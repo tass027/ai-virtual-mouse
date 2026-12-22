@@ -1,8 +1,9 @@
 opencv-python>=4.5.0
-mediapipe>=0.10.0
+# mediapipe 0.10.30 removed the mp.solutions API used by this project
+mediapipe>=0.10.0,<0.10.30
 numpy>=1.21.0
 pyautogui>=0.9.53
-pycaw>=20220416
-comtypes>=1.1.10
+pycaw>=20220416; sys_platform == "win32"
+comtypes>=1.1.10; sys_platform == "win32"
 pygame>=2.1.0
 absl-py>=1.0.0

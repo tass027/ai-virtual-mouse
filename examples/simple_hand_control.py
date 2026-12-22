@@ -93,7 +93,7 @@ while cap.isOpened():
     image = process_hands(image)
     cv2.imshow('Hand Tracking', image)
 
-    if cv2.waitKey(5) & 0xFF == ord('q'):
+    if cv2.waitKey(5) & 0xFF in (27, ord('q')):  # ESC or q
         break
 
 cap.release()

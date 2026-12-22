@@ -86,28 +86,25 @@ class handDetector:
             min_tracking_confidence=self.trackCon
         )
         self.tipIds = [4, 8, 12, 16, 20]
+        self.results = None
 
     def findHands(self, img):
         imgRGB = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
-        results = self.mpHands.process(imgRGB)
-        if results.multi_hand_landmarks:
-            for handLms in results.multi_hand_landmarks:
+        self.results = self.mpHands.process(imgRGB)
+        if self.results.multi_hand_landmarks:
+            for handLms in self.results.multi_hand_landmarks:
                 mp.solutions.drawing_utils.draw_landmarks(
                     img, handLms, mp.solutions.hands.HAND_CONNECTIONS)
         return img
 
     def findPosition(self, img):
+        """Landmarks of the first hand. Call findHands() on the frame first."""
         self.lmList = []
-        results = self.mpHands.process(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-        if results.multi_hand_landmarks:
-            try:
-                hand = results.multi_hand_landmarks[0]
-                for id in range(21):
-                    lm = hand.landmark[id]
-                    h, w = img.shape[:2]
-                    self.lmList.append([id, int(lm.x * w), int(lm.y * h)])
-            except:
-                pass
+        if self.results and self.results.multi_hand_landmarks:
+            hand = self.results.multi_hand_landmarks[0]
+            h, w = img.shape[:2]
+            for id, lm in enumerate(hand.landmark):
+                self.lmList.append([id, int(lm.x * w), int(lm.y * h)])
         return self.lmList
 
     def fingersUp(self):

@@ -4,9 +4,9 @@
 
 <br>
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-7c3aed?style=flat-square&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9%20to%203.12-7c3aed?style=flat-square&logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.5%2B-a855f7?style=flat-square&logo=opencv&logoColor=white)
-![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10%2B-d946ef?style=flat-square)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10-d946ef?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-ec4899?style=flat-square)
 
 **Control your computer with hand gestures, using only a webcam.**
@@ -50,7 +50,7 @@ AI Virtual Mouse replaces the physical mouse with real-time hand tracking. A web
 | Gesture | Action | Visual feedback |
 |---|---|---|
 | Index finger up | Move cursor | Purple circle on the fingertip |
-| Index and middle fingers pinched (< 35 px) | Left click | Green "CLICK" text |
+| Index and middle fingers pinched (< 35 px) | Left click, once per pinch | Green "CLICK" text |
 | Thumb and pinky distance | Volume control (0-100%) | Volume percentage display |
 | All fingers closed | Privacy mode | Screen blackout |
 
@@ -72,7 +72,7 @@ AI Virtual Mouse replaces the physical mouse with real-time hand tracking. A web
 
 | Technology | Purpose |
 |---|---|
-| [Python 3.8+](https://python.org) | Core language, coordinates the whole system |
+| [Python 3.9 to 3.12](https://python.org) | Core language, coordinates the whole system |
 | [OpenCV](https://opencv.org) | Video capture and image processing |
 | [MediaPipe](https://mediapipe.dev) | Real-time hand landmark detection (21 keypoints) |
 | [NumPy](https://numpy.org) | Mathematical operations and data manipulation |
@@ -99,9 +99,9 @@ AI Virtual Mouse replaces the physical mouse with real-time hand tracking. A web
 
 **Prerequisites**
 
-- Python 3.8 or higher
+- Python 3.9 to 3.12 (the MediaPipe version used here has no package for 3.13 and newer)
 - A webcam
-- Windows (required for the volume control feature)
+- Windows for the volume control feature (the rest also runs on macOS and Linux)
 
 ```bash
 # Clone the repository
@@ -169,12 +169,13 @@ ai-virtual-mouse/
 │   ├── virtual_mouse.py           # Main virtual mouse application
 │   ├── HandTrackingModule.py      # Hand detection and tracking module
 │   ├── volume_control.py          # Standalone volume control
+│   ├── system_volume.py           # Access to the Windows volume
 │   └── games/
 │       └── gesture_defender.py    # Gesture-controlled game
 ├── examples/
 │   └── simple_hand_control.py     # Basic hand control example
 ├── requirements.txt               # Python dependencies
-├── LICENSE                        # MIT License
+├── LICENSE.txt                    # MIT License
 └── README.md
 ```
 
@@ -271,7 +272,7 @@ for i in range(3):
 
 ## License
 
-Distributed under the MIT License. See the [LICENSE](LICENSE) file.
+Distributed under the MIT License. See the [LICENSE](LICENSE.txt) file.
 
 ## Acknowledgments
 

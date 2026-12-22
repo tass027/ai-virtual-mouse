@@ -5,9 +5,7 @@ import time
 import pyautogui
 import os
 import absl.logging
-from ctypes import cast, POINTER
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+from system_volume import get_volume_control
 
 absl.logging.set_verbosity(absl.logging.ERROR)
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
@@ -22,9 +20,12 @@ class VirtualMouse:
         self.pTime = 0
         self.points_buffer = []
         self.buffer_length = 4
+        self.pinching = False  # one click per pinch
         
         # Camera Setup
         self.cap = cv2.VideoCapture(0)
+        if not self.cap.isOpened():
+            raise SystemExit("Error: camera not accessible.")
         self.cap.set(3, self.wCam)
         self.cap.set(4, self.hCam)
         self.cap.set(cv2.CAP_PROP_FPS, 30)
@@ -33,16 +34,12 @@ class VirtualMouse:
         self.detector = htm.handDetector(maxHands=1, detectionCon=0.8, trackCon=0.8)
         self.wScr, self.hScr = pyautogui.size()
         
-        # Audio Control (with error handling)
-        try:
-            devices = AudioUtilities.GetSpeakers()
-            interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-            self.volume = cast(interface, POINTER(IAudioEndpointVolume))
-            self.volume_available = True
+        # Audio Control (None when not available, e.g. outside Windows)
+        self.volume = get_volume_control()
+        self.volume_available = self.volume is not None
+        if self.volume_available:
             print("Volume control: ENABLED")
-        except Exception as e:
-            self.volume = None
-            self.volume_available = False
+        else:
             print("Volume control: DISABLED (not available on this system)")
     
     def draw_interface(self, img, fps):
@@ -70,9 +67,9 @@ class VirtualMouse:
                 self.points_buffer.clear()  # Clear movement buffer
                 return
             else:
-                # Reset buffer when exiting privacy mode
+                # Start from the real cursor position, so it does not jump
                 if len(self.points_buffer) == 0:
-                    self.plocX, self.plocY = 0, 0
+                    self.plocX, self.plocY = pyautogui.position()
 
             x1, y1 = lmList[8][1], lmList[8][2]
 
@@ -100,13 +97,17 @@ class VirtualMouse:
                 cv2.putText(img, "MOVING", (x1-40, y1-30), 
                            cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255,0,255), 2)
 
-            # Left Click
+            # Left Click (once per pinch, not on every frame)
+            pinching = False
             if fingers[1] and fingers[2]:
                 length, img, _ = self.detector.findDistance(8, 12, img)
-                if length < 35:
-                    pyautogui.click()
+                pinching = length < 35
+                if pinching:
+                    if not self.pinching:
+                        pyautogui.click()
                     cv2.putText(img, "CLICK", (x1-40, y1-30), 
                                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0,255,0), 2)
+            self.pinching = pinching
 
             # Volume Control (only if available)
             if fingers[0] and fingers[4] and self.volume_available:
@@ -143,7 +144,7 @@ class VirtualMouse:
 
             # FPS Display
             cTime = time.time()
-            fps = 1 / (cTime - self.pTime)
+            fps = 1 / max(cTime - self.pTime, 1e-6)
             self.pTime = cTime
             self.draw_interface(img, fps)
 

@@ -2,15 +2,12 @@ import cv2
 import numpy as np
 import HandTrackingModule as htm
 import time
-from ctypes import cast, POINTER
-from comtypes import CLSCTX_ALL
-from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
+from system_volume import get_volume_control
 
 # Initialize Volume Control
-devices = AudioUtilities.GetSpeakers()
-interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
-volume = cast(interface, POINTER(IAudioEndpointVolume))
-volRange = volume.GetVolumeRange()
+volume = get_volume_control()
+if volume is None:
+    raise SystemExit("Error: volume control is only available on Windows.")
 
 # Camera Settings
 wCam, hCam = 480, 360
@@ -25,7 +22,6 @@ cap.set(cv2.CAP_PROP_FPS, 30)
 
 detector = htm.handDetector(maxHands=1, detectionCon=0.7)
 pTime = 0
-previous_vol = volume.GetMasterVolumeLevelScalar()
 
 while True:
     success, img = cap.read()
@@ -51,7 +47,7 @@ while True:
 
     # FPS Display
     cTime = time.time()
-    fps = 1 / (cTime - pTime)
+    fps = 1 / max(cTime - pTime, 1e-6)
     pTime = cTime
     cv2.putText(img, f'FPS: {int(fps)}', (20, 50), cv2.FONT_HERSHEY_PLAIN, 2, (255, 0, 0), 2)
 

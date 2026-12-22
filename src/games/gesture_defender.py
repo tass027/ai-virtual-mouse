@@ -2,6 +2,11 @@ import cv2
 import numpy as np
 import pygame
 import random
+import sys
+from pathlib import Path
+
+# HandTrackingModule.py is in the parent folder (src/)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from HandTrackingModule import handDetector
 
 # Initialize Pygame and detector
@@ -10,13 +15,11 @@ detector = handDetector(detectionCon=0.8)
 wCam, hCam = 640, 480
 
 # Initialize camera
-try:
-    cap = cv2.VideoCapture(0)
-    cap.set(3, wCam)
-    cap.set(4, hCam)
-except Exception as e:
-    print(f"Camera initialization failed: {str(e)}")
-    exit()
+cap = cv2.VideoCapture(0)
+if not cap.isOpened():
+    raise SystemExit("Error: camera not accessible.")
+cap.set(3, wCam)
+cap.set(4, hCam)
 
 # Game setup
 gameScreen = pygame.display.set_mode((wCam, hCam))
@@ -94,6 +97,8 @@ try:
         # Event handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 running = False
             # Mouse controls
             if event.type == pygame.MOUSEBUTTONDOWN:
